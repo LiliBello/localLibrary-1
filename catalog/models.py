@@ -1,28 +1,16 @@
 from django.db import models
 from django.urls import reverse
-
-class MyModel(models.Model):
-    """Типичный класс модели, производный от класса Model."""
-
-    my_field_name = models.CharField(max_length=20, help_text= 'Введите описание поля')
-
-    class Meta:
-        ordering = ['-my_field_name',]
-
-    def get_absolute_url(self):
-        """Возвращает URl-адрес для доступа к определенному эклемпляру MyModelName."""
-        return reverse('my-detail-view', args=[str(self.id)])
-
-    def __str__(self):
-        """Строка для представления объекта MyModelName (например, в административной панели и т.д.)."""
-        return self.my_field_name
+import uuid
 
 
 class Genre(models.Model):
     """
     Model representing a book genre (e.g. Science Fiction, Non Fiction).
     """
-    name = models.CharField(max_length=200, help_text="Enter a book genre (e.g. Science Fiction, French Poetry etc.)")
+    name = models.CharField(
+        max_length=200,
+        help_text="Enter a book genre (e.g. Science Fiction, French Poetry etc.)"
+    )
 
     def __str__(self):
         """
@@ -30,7 +18,19 @@ class Genre(models.Model):
         """
         return self.name
 
-from django.urls import reverse
+
+class Language(models.Model):
+    """
+    Model representing a book language (e.g. English, French, Japanese).
+    """
+    name = models.CharField(
+        max_length=200,
+        help_text="Enter the book's natural language (e.g. English, French, Japanese etc.)"
+    )
+
+    def __str__(self):
+        return self.name
+
 
 class Book(models.Model):
     """
@@ -38,9 +38,25 @@ class Book(models.Model):
     """
     title = models.CharField(max_length=200)
     author = models.ForeignKey('Author', on_delete=models.SET_NULL, null=True)
-    summary = models.TextField(max_length=1000, help_text="Enter a brief description of the book")
-    isbn = models.CharField('ISBN',max_length=13, help_text='13 Character <a href="https://www.isbn-international.org/content/what-isbn">ISBN number</a>')
-    genre = models.ManyToManyField(Genre, help_text="Select a genre for this book")
+    summary = models.TextField(
+        max_length=1000,
+        help_text="Enter a brief description of the book"
+    )
+    isbn = models.CharField(
+        'ISBN',
+        max_length=13,
+        help_text='13 Character <a href="https://www.isbn-international.org/content/what-isbn">ISBN number</a>'
+    )
+    genre = models.ManyToManyField(
+        Genre,
+        help_text="Select a genre for this book"
+    )
+    language = models.ForeignKey(
+        'Language',
+        on_delete=models.SET_NULL,
+        null=True,
+        help_text="Select a language for this book"
+    )
 
     def __str__(self):
         """
@@ -48,20 +64,22 @@ class Book(models.Model):
         """
         return self.title
 
-
     def get_absolute_url(self):
         """
         Returns the url to access a particular book instance.
         """
         return reverse('book-detail', args=[str(self.id)])
 
-import uuid
 
 class BookInstance(models.Model):
     """
     Model representing a specific copy of a book (i.e. that can be borrowed from the library).
     """
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, help_text="Unique ID for this particular book across whole library")
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        help_text="Unique ID for this particular book across whole library"
+    )
     book = models.ForeignKey('Book', on_delete=models.SET_NULL, null=True)
     imprint = models.CharField(max_length=200)
     due_back = models.DateField(null=True, blank=True)
@@ -73,17 +91,22 @@ class BookInstance(models.Model):
         ('r', 'Reserved'),
     )
 
-    status = models.CharField(max_length=1, choices=LOAN_STATUS, blank=True, default='m', help_text='Book availability')
+    status = models.CharField(
+        max_length=1,
+        choices=LOAN_STATUS,
+        blank=True,
+        default='m',
+        help_text='Book availability'
+    )
 
     class Meta:
         ordering = ["due_back"]
-
 
     def __str__(self):
         """
         String for representing the Model object
         """
-        return '%s (%s)' % (self.id,self.book.title)
+        return '%s (%s)' % (self.id, self.book.title)
 
 
 class Author(models.Model):
@@ -100,7 +123,6 @@ class Author(models.Model):
         Returns the url to access a particular author instance.
         """
         return reverse('author-detail', args=[str(self.id)])
-
 
     def __str__(self):
         """
