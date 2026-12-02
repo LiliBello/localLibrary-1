@@ -13,9 +13,6 @@ class Genre(models.Model):
     )
 
     def __str__(self):
-        """
-        String for representing the Model object (in Admin site etc.)
-        """
         return self.name
 
 
@@ -58,16 +55,18 @@ class Book(models.Model):
         help_text="Select a language for this book"
     )
 
+    def display_genre(self):
+        """
+        Creates a string for the Genre. This is required to display genre in Admin.
+        """
+        return ', '.join([genre.name for genre in self.genre.all()[:3]])
+
+    display_genre.short_description = 'Genre'
+
     def __str__(self):
-        """
-        String for representing the Model object.
-        """
         return self.title
 
     def get_absolute_url(self):
-        """
-        Returns the url to access a particular book instance.
-        """
         return reverse('book-detail', args=[str(self.id)])
 
 
@@ -103,9 +102,6 @@ class BookInstance(models.Model):
         ordering = ["due_back"]
 
     def __str__(self):
-        """
-        String for representing the Model object
-        """
         return '%s (%s)' % (self.id, self.book.title)
 
 
@@ -119,13 +115,7 @@ class Author(models.Model):
     date_of_death = models.DateField('Died', null=True, blank=True)
 
     def get_absolute_url(self):
-        """
-        Returns the url to access a particular author instance.
-        """
         return reverse('author-detail', args=[str(self.id)])
 
     def __str__(self):
-        """
-        String for representing the Model object.
-        """
         return '%s, %s' % (self.last_name, self.first_name)
