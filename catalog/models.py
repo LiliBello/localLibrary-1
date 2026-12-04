@@ -7,7 +7,6 @@ from django.urls import reverse
 
 
 class Genre(models.Model):
-    """Модель жанра книги (например: фантастика, поэзия)."""
     name = models.CharField(max_length=200, help_text="Enter a book genre (e.g. Science Fiction, French Poetry etc.)")
 
     def __str__(self):
@@ -15,7 +14,6 @@ class Genre(models.Model):
 
 
 class Language(models.Model):
-    """Модель языка, на котором написана книга (задание «Языковая модель»)."""
     name = models.CharField(max_length=200, help_text="Enter the book's natural language (e.g. English, French, Japanese etc.)")
 
     def __str__(self):
@@ -23,7 +21,6 @@ class Language(models.Model):
 
 
 class Author(models.Model):
-    """Модель автора."""
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     date_of_birth = models.DateField(null=True, blank=True)
@@ -33,7 +30,6 @@ class Author(models.Model):
         ordering = ['last_name', 'first_name']
 
     def get_absolute_url(self):
-        """URL страницы конкретного автора."""
         return reverse('author-detail', args=[str(self.id)])
 
     def __str__(self):
@@ -41,7 +37,6 @@ class Author(models.Model):
 
 
 class Book(models.Model):
-    """Модель книги (но не конкретного физического экземпляра)."""
     title = models.CharField(max_length=200)
     author = models.ForeignKey(Author, on_delete=models.SET_NULL, null=True)
     summary = models.TextField(max_length=1000, help_text="Enter a brief description of the book")
@@ -53,7 +48,6 @@ class Book(models.Model):
         ordering = ['title']
 
     def display_genre(self):
-        """Строка жанров (первые три) для отображения в админ-панели."""
         return ', '.join(genre.name for genre in self.genre.all()[:3])
     display_genre.short_description = 'Genre'
 
@@ -66,7 +60,6 @@ class Book(models.Model):
 
 
 class BookInstance(models.Model):
-    """Модель конкретного экземпляра книги, который можно взять в библиотеке."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, help_text="Unique ID for this particular book across whole library")
     book = models.ForeignKey(Book, on_delete=models.SET_NULL, null=True)
     imprint = models.CharField(max_length=200)
@@ -88,7 +81,6 @@ class BookInstance(models.Model):
 
     @property
     def is_overdue(self):
-        """Просрочена ли книга."""
         if self.due_back and date.today() > self.due_back:
             return True
         return False
